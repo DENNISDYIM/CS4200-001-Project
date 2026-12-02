@@ -1,1 +1,116 @@
+.text
+.globl sum_columns
+.globl do_add
 
+# do_add: Adds a0 and a1 without using add or sub.
+# Returns sum in a0, and overflow flag (1 or 0) in a1.
+
+do_add:
+    li      t2, 0               # t2 = 0 (overflow flag)
+
+loop_add:
+    beq     a1, zero, done_add  # stop when carry (a1) is 0
+    
+    and     t0, a0, a1          # find carry bits
+    xor     a0, a0, a1          # add bits without carry
+    
+    srli    t1, t0, 31          # check if carry goes past 32nd bit
+    or      t2, t2, t1          # set overflow flag to 1 if it did
+    
+    slli    a1, t0, 1           # shift carry left for next bit
+    j       loop_add            # repeat
+
+done_add:
+    mv      a1, t2              # put overflow flag in a1
+    ret                         # return (sum is already in a0)
+
+
+# sum_columns: Sums each column of the matrix into global `sum`
+# a0 = matrix base address
+# a1 = nrow
+# a2 = ncol
+
+sum_columns:
+    addi    sp, sp, -28         # make space on stack
+    sw      ra, 24(sp)          # save return address
+    sw      s0, 20(sp)          # save s registers
+    sw      s1, 16(sp)
+    sw      s2, 12(sp)
+    sw      s3, 8(sp)
+    sw      s4, 4(sp)
+    sw      s5, 0(sp)
+
+    mv      s0, a0              # s0 = matrix base address
+    mv      s1, a1              # s1 = nrow
+    mv      s2, a2              # s2 = ncol
+    la      s3, sum             # s3 = address of sum array
+    li      s4, 0               # s4 = i = 0 (column counter)
+
+outer_loop:
+    bge     s4, s2, end_outer   # if i >= ncol, exit loop
+
+    # sum[i] = 0
+    slli    t0, s4, 2           # t0 = i * 4 (offset in bytes)
+    mv      a0, s3              # a0 = base of sum
+    mv      a1, t0              # a1 = offset
+    jal     do_add              # a0 = address of sum[i]
+    sw      zero, 0(a0)         # sum[i] = 0
+
+    li      s5, 0               # s5 = k = 0 (row counter)
+    mv      t3, s0              # t3 = pointer to start of matrix
+
+inner_loop:
+    bge     s5, s1, end_inner   # if k >= nrow, exit inner loop
+
+    # Get matrix[k][i]:
+    # Instead of multiplying k * ncol, t3 moves down one row each loop
+    slli    t0, s4, 2           # t0 = i * 4
+    mv      a0, t3              # a0 = start of current row k
+    mv      a1, t0              # a1 = i * 4
+    jal     do_add              # a0 = address of matrix[k][i]
+    lw      t4, 0(a0)           # t4 = value of matrix[k][i]
+
+    # Add matrix[k][i] to sum[i]
+    slli    t0, s4, 2           # t0 = i * 4
+    mv      a0, s3              # a0 = base of sum
+    mv      a1, t0              # a1 = i * 4
+    jal     do_add              # a0 = address of sum[i]
+    mv      t5, a0              # save address of sum[i] in t5
+
+    lw      a0, 0(t5)           # a0 = current value of sum[i]
+    mv      a1, t4              # a1 = matrix[k][i]
+    jal     do_add              # a0 = sum[i] + matrix[k][i]
+    sw      a0, 0(t5)           # store new value back into sum[i]
+
+    # Move row pointer t3 down to the next row (t3 = t3 + ncol * 4)
+    slli    t0, s2, 2           # t0 = ncol * 4 (size of one row in bytes)
+    mv      a0, t3              # a0 = current row address
+    mv      a1, t0              # a1 = row size
+    jal     do_add              # a0 = next row address
+    mv      t3, a0              # update row pointer
+
+    # k++
+    mv      a0, s5              # a0 = k
+    li      a1, 1               # a1 = 1
+    jal     do_add              # a0 = k + 1
+    mv      s5, a0              # k = k + 1
+    j       inner_loop
+
+end_inner:
+    # i++
+    mv      a0, s4              # a0 = i
+    li      a1, 1               # a1 = 1
+    jal     do_add              # a0 = i + 1
+    mv      s4, a0              # i = i + 1
+    j       outer_loop
+
+end_outer:
+    lw      s5, 0(sp)           # restore all saved registers
+    lw      s4, 4(sp)
+    lw      s3, 8(sp)
+    lw      s2, 12(sp)
+    lw      s1, 16(sp)
+    lw      s0, 20(sp)
+    lw      ra, 24(sp)
+    addi    sp, sp, 28          # put stack pointer back
+    ret
