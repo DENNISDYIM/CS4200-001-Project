@@ -1,3 +1,51 @@
+# test case 
+
+.data
+# 2x3 matrix (2 rows, 3 columns)
+# Row 0: [10, 20, 30]
+# Row 1: [ 5, 15, 25]
+# Expected column sums: [15, 35, 55]
+matrix: .word 10, 20, 30, 5, 15, 25
+sum:    .word 0, 0, 0
+nrow:   .word 2
+ncol:   .word 3
+
+.text
+.globl main
+
+main:
+    # Load arguments for sum_columns(matrix, nrow, ncol)
+    la      a0, matrix          # a0 = base address of matrix
+    lw      a1, nrow            # a1 = 2
+    lw      a2, ncol            # a2 = 3
+    jal     ra, sum_columns     # run your function
+
+    # Print the resulting `sum` array (RARS / Venus ecall)
+    la      s0, sum             # s0 = base address of sum
+    lw      s1, ncol            # s1 = 3
+    li      s2, 0               # loop counter
+
+print_loop:
+    bge     s2, s1, exit_prog   # stop after printing ncol elements
+    slli    t0, s2, 2           # byte offset = index * 4
+    add     t1, s0, t0          # address of sum[index]
+    lw      a0, 0(t1)           # load sum[index] into a0
+    li      a7, 1               # ecall 1 = print integer
+    ecall
+
+    li      a0, 32              # ASCII 32 = space character ' '
+    li      a7, 11              # ecall 11 = print character
+    ecall
+
+    addi    s2, s2, 1           # index++
+    j       print_loop
+
+exit_prog:
+    li      a7, 10              # ecall 10 = exit program
+    ecall
+
+
+
 .text
 .globl sum_columns
 .globl do_add
