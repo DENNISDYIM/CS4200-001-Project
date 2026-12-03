@@ -1,2 +1,4 @@
 # CS4200-001-Project
-Course work and material from Computer Architecture 
+
+# Computer Architecture Term Project Repository
+Team Members: Eleasia Allen, Dennis Yim 
