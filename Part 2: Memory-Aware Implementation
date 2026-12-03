@@ -1,3 +1,4 @@
+# ***REUSING do_add from step 1***
 # do_add: adds two numbers WITHOUT using add/sub
 # input : a0 = x, a1 = y
 # output : a0 = x + y
