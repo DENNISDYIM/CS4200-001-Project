@@ -10,8 +10,8 @@ Team Composition and Roles
 
 Matrix Column Sum
   To solve this problem without using any add or sub instructions, we broke the task down into two main parts: building 
-a custom addition function using basic logic gate operations, and then using that function to navigate the 2D array in memory. 
-  Since we could not use the add instruction, we had to simulate how binary addition works by hand using bitwise operators xor, and, sll, 
+an addition function using basic logic gate operations, and then using that function to navigate the 2D array in memory. 
+Since we could not use the add instruction, we had to use binary addition using bitwise operators xor, and, sll, 
 and srl. Using xor on two numbers gives the sum of each bit position, ignoring carries. We then used ‘AND’ to find where both numbers 
 had a 1 in the same spot, where a carry would occur. Then shifted the carry bits left 1 with ‘slli’. We put these operations in a loop 
 that keeps adding the carries to the running sum until non are left with ‘beq a1, zero, and_end’. Because the numbers are unsigned, an 
@@ -19,11 +19,11 @@ overflow happens if a carry bit gets pushed past the 32nd bit. Before shifting t
 If that bit was a 1, we save it in a flag register (t3) using ‘OR’ so the program remembers an overflow happened.
 
 Traversing the Matrix and sum_columns
-  Once do_add worked, we translated the C for loops into RISC-V assembly. Because ‘sum_columns’ calls ‘do_add’ inside its loops, we 
-saved all my important variables (like loop counters and array addresses) into saved registers (s0-s7) and backed them up on the 
-stack at the start. That way, calling ‘do_add’ wouldn't overwrite the progress. In C, matrix[k][i] means going to row k and then 
-column i. Since each integer is 4 bytes, we multiplied the row index k by 4 using a left shift (slli by 2) and called ‘do_add’ to 
-add that offset to the base matrix address. I loaded that row's pointer, then repeated the exact same shift-and-do_add trick with 
+  Once do_add worked, we translated the C for loops into RISC-V. Because ‘sum_columns’ calls ‘do_add’ inside its loops, we 
+saved all the important variables, like loop counters and array addresses, into save registers (s0-s7). That way, calling ‘do_add’ 
+wouldn't overwrite the progress of the program. In C, matrix[k][i] means going to row k and then 
+column i. Since each integer is 4 bytes, we multiplied the row index k by 4 using a left shift, slli by 2, and called ‘do_add’ to 
+add that offset to the base matrix address. We loaded that row's pointer, then repeated the same shift-and-do_add trick with 
 column index i to grab the actual number.
   Every time we needed to add a number to the column total, move to the next memory address, or even just add 1 to my loop counters 
 (i++ and k++), we routed those numbers through ‘do_add’. Whenever ‘do_add’ added a matrix element to the running total, we combined 
