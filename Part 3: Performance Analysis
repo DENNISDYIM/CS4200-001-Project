@@ -3,9 +3,22 @@
 variety of matrix sizes from 8x8 up to 256x256. Does one implementation do
 better than the other? Why do you think that is?
 
+  Yes, the implementation in Part 2 achieves a greater speedup than Part 1 across all matrix sizes, and its 
+performance grows as the matrix sizes from 8x8 up to 256x256. In Part 1, the inner loop runs N*N times 
+and calls ‘do_add’ four times per element. In Part 2, moving the row pointer into the 
+outer loop cuts one ‘do_add’ call per element, reducing the total instruction count by roughly 20% on 
+computation alone. Additionally, Part 2 dramatically lowers average Cycles Per Instruction. 
+
 2. Replace your software implementations from Part 1 and Part 2 of addition by the
 add instruction. Repeat your analysis comparing these two implementations with
 hardware addition. Do your conclusions change? Why do you think that is?
+
+  When we replace the software ‘do_add’ function with the native RISC-V 'add' instruction, Part 2 
+still outperforms Part 1. Part 2's relative speedup increases even more. Each call to ‘do_add’ 
+executes a loop taking about 25 or so instructions. Replacing ‘do_add’ 
+with a single add instruction slashes the total Instruction Count for both programs by more than 80%. With that 
+massive instruction overhead gone, the total Execution Time is now caused by the load/store instructions.  
+The hardware ‘add’ function shrinks the compute time to almost zero over the software implementations. 
 
 3. Repeat the analysis of steps 1 and 2 with four times as much data cache. Consider
 quadrupling the block size, quadrupling the number of blocks, or doubling the
@@ -14,4 +27,13 @@ one of the cache parameters help more than the other? Why do you think?
 If you had to choose between implementing addition in hardware and quadrupling the
 size of the data cache, which would you do? Why?
 
+  Quadrupling the total data cache capacity reduces capacity and conflict misses for both implementations. It would 
+reduce Part 2's relative speedup on medium-sized matrices (such as 32x32 or 64x64) where Part 1's working set can 
+now fit inside the larger cache. Doubling both block size and block count helps the most overall because it balances larger 
+blocks with more blocks. Between the two, quadrupling block size should help Part 2 the most, whereas quadrupling the number 
+of blocks would help Part 1 the most.
 
+  If forced to choose between implementing addition in hardware or quadrupling the data cache size, we would choose implementing 
+addition in hardware. When addition is implemented in software through the ‘do_add’ function, it creates a massive increase in instruction 
+count which makes up the largest fraction of execution time. Improving the largest fraction of execution time would produce the greatest 
+system speedup. Replacing a 25-instruction loop with a 1-cycle hardware produces immediate speedup. 
