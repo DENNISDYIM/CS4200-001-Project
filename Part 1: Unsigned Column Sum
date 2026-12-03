@@ -1,129 +1,118 @@
-.data
-sum:      .space 400
-row0:     .word 1, 2, 3, 4
-row1:     .word 5, 6, 7, 8
-row2:     .word 9, 10, 11, 12
-mm_ptrs:  .word row0, row1, row2     # matrix = array of row pointers
 
-.text
-main:
-    la    a0, mm_ptrs     # matrix
-    li    a1, 3           # nrow
-    li    a2, 4           # ncol
-    jal   ra, sum_columns
-    mv    s0, a0          # save return code
-
-    li    a7, 1           # print int
-    mv    a0, s0          # return code (0 = ok)
-    ecall
-    li    a7, 11          # print char
-    li    a0, 10          # newline
-    ecall
-
-    la    t0, sum
-    li    t1, 4           # print 4 column sums
-print_loop:
-    beq   t1, x0, end
-    lw    a0, 0(t0)
-    li    a7, 1
-    ecall
-    li    a7, 11
-    li    a0, 32          # space
-    ecall
-    addi  t0, t0, 4
-    addi  t1, t1, -1
-    j     print_loop
-end:
-    li    a7, 10          # exit
-    ecall
-
+# do_add: adds two numbers WITHOUT using add/sub
+# input : a0 = x, a1 = y
+# output : a0 = x + y
+# a1 = 1 if overflow occurs, otherwise = 0
+# XOR gives the sum without carries, AND then shift-left gives the carries.
+# repeat until there are no more carries left.
 
 do_add:
-    or    t0, a0, x0        # save original a (mv would be addi)
+    xor  t3, t3, t3            # t3 = Initialize overflow flag to 0
 add_loop:
-    and   t1, a0, a1        # carry bits
-    xor   a0, a0, a1        # sum without carries
-    slli  a1, t1, 1         # carries move up one bit
-    bne   a1, x0, add_loop  # repeat until no carries left
-    sltu  a1, a0, t0        # a1 = 1 if sum < original a (overflow)
-    ret
-    
-    
-    .data
-sum:  .space 400            # room for sum[] (adjust to ncol*4)
+    beq a1, zero, add_end      # no carries -> done
+    and t0, a0, a1             # t0 = carry bits
+    xor a0, a0, a1            # a0 = sum ignoring carries
+    srli t1, t0, 31            # t1 = 1 if a carry fell off bit 31
+    or t3, t3, t1            # if so, remember the overflow
+    slli a1, t0, 1            # carries move one place left
+    j add_loop                # repeat
+add_end:
+    or a1, t3, zero        # return overflow flag in a1
+    ret                      # a0 = sum
 
-.text
+
+# sum_columns: sums each column of the matrix
+#   a0 = matrix (array of row pointers)
+#   a1 = nrow,  a2 = ncol,  a3 = address of sum array
+#   returns a0 = 1 if overflow occurs, else 0
+# Saved registers used as variables:
+#   s0 = matrix,  s1 = nrow, s2 = ncol, s3 = sum
+#   s4 = i (column)  s5 = k (row)
+#   s6 = sum total   s7 = overflow flag
+
 sum_columns:
-    addi  sp, sp, -32       # addi on sp is allowed
-    sw    ra, 28(sp)
-    sw    s0, 24(sp)
-    sw    s1, 20(sp)
-    sw    s2, 16(sp)
-    sw    s3, 12(sp)
-    sw    s4, 8(sp)
-    sw    s5, 4(sp)
-    sw    s6, 0(sp)
+    # save registers to stack (addi on sp is allowed)
+    addi sp, sp, -48
+    sw   ra, 44(sp)
+    sw   s0, 40(sp)
+    sw   s1, 36(sp)
+    sw   s2, 32(sp)
+    sw   s3, 28(sp)
+    sw   s4, 24(sp)
+    sw   s5, 20(sp)
+    sw   s6, 16(sp)
+    sw   s7, 12(sp)
 
-    or    s0, a0, x0        # s0 = matrix
-    or    s1, a1, x0        # s1 = nrow
-    or    s2, a2, x0        # s2 = ncol
-    la    s6, sum           # s6 = address of sum[]
-    or    s3, x0, x0        # s3 = i = 0
+    # save arguments registers
+    or   s0, a0, zero        # s0 = matrix
+    or   s1, a1, zero        # s1 = nrow
+    or   s2, a2, zero        # s2 = ncol
+    or   s3, a3, zero        # s3 = sum array
+    xor  s4, s4, s4          # i = 0
+    xor  s7, s7, s7          # overflow flag = 0
 
-col_loop:
-    bge   s3, s2, done_ok   # while i < ncol
-    or    s5, x0, x0        # s5 = running total = 0
-    or    s4, x0, x0        # s4 = k = 0
+outer:                       # for (i = 0; i < ncol; i++)
+    bge  s4, s2, finish      # i >= ncol? exit
+    xor  s6, s6, s6          # total = 0 (this is sum[i] = 0)
+    xor  s5, s5, s5          # k = 0
 
-row_loop:
-    bge   s4, s1, store     # while k < nrow
+inner:                       # for (k = 0; k < nrow; k++)
+    bge  s5, s1, store       # k >= nrow? column finished
 
-    slli  a0, s4, 2         # 4*k
-    or    a1, s0, x0
-    jal   ra, do_add        # a0 = &matrix[k]
-    lw    t2, 0(a0)         # t2 = matrix[k] (row pointer)
+    # find matrix[k] (the row pointer
+    slli t0, s5, 2           # t0 = k * 4 (word = 4 bytes)
+    or   a0, s0, zero        # a0 = matrix
+    or   a1, t0, zero        # a1 = k * 4
+    jal  ra, do_add          # a0 = address of matrix[k]
+    lw   t1, 0(a0)           # t1 = matrix[k] (pointer to row k)
 
-    slli  a1, s3, 2         # 4*i
-    or    a0, t2, x0
-    jal   ra, do_add        # a0 = &matrix[k][i]
-    lw    a1, 0(a0)         # a1 = matrix[k][i]
+    # find matrix[k][i] 
+    slli t0, s4, 2           # t0 = i * 4
+    or   a0, t1, zero        # a0 = row pointer
+    or   a1, t0, zero        # a1 = i * 4
+    jal  ra, do_add          # a0 = address of matrix[k][i]
+    lw   a1, 0(a0)           # a1 = element value
 
-    or    a0, s5, x0
-    jal   ra, do_add        # total + element
-    bne   a1, x0, overflow  # overflow flag set?
-    or    s5, a0, x0        # total = result
+    # total = total + element 
+    or   a0, s6, zero        # a0 = running total
+    jal  ra, do_add          # a0 = total + element
+    or   s6, a0, zero        # save the new total
+    or   s7, s7, a1          # keep overflow flag if one occurred
 
-    or    a0, s4, x0
-    ori   a1, x0, 1
-    jal   ra, do_add        # k + 1
-    or    s4, a0, x0
-    j     row_loop
+    # k = k + 1 (using do_add)
+    ori  t0, zero, 1         # t0 = 1
+    or   a0, s5, zero        # a0 = k
+    or   a1, t0, zero        # a1 = 1
+    jal  ra, do_add
+    or   s5, a0, zero        # k = result
+    j    inner               # next row
 
-store:
-    slli  a0, s3, 2         # 4*i
-    or    a1, s6, x0
-    jal   ra, do_add        # a0 = &sum[i]
-    sw    s5, 0(a0)         # sum[i] = total
+store:                       # sum[i] = total
+    slli t0, s4, 2           # t0 = i * 4
+    or   a0, s3, zero        # a0 = sum array
+    or   a1, t0, zero        # a1 = i * 4
+    jal  ra, do_add          # a0 = address of sum[i]
+    sw   s6, 0(a0)           # sum[i] = total
 
-    or    a0, s3, x0
-    ori   a1, x0, 1
-    jal   ra, do_add        # i + 1
-    or    s3, a0, x0
-    j     col_loop
+    # i = i + 1 
+    ori  t0, zero, 1
+    or   a0, s4, zero
+    or   a1, t0, zero
+    jal  ra, do_add
+    or   s4, a0, zero        # i = result
+    j    outer               # next column
 
-done_ok:
-    or    a0, x0, x0        # return 0 = success
-    j     exit
-overflow:
-    ori   a0, x0, 1         # return 1 = overflow error
-exit:
-    lw    ra, 28(sp)
-    lw    s0, 24(sp)
-    lw    s1, 20(sp)
-    lw    s2, 16(sp)
-    lw    s3, 12(sp)
-    lw    s4, 8(sp)
-    lw    s5, 4(sp)
-    lw    s6, 0(sp)
-    addi  sp, sp, 32
+finish:
+    or   a0, s7, zero        # return overflow flag
+    # restore registers and return 
+    lw   ra, 44(sp)
+    lw   s0, 40(sp)
+    lw   s1, 36(sp)
+    lw   s2, 32(sp)
+    lw   s3, 28(sp)
+    lw   s4, 24(sp)
+    lw   s5, 20(sp)
+    lw   s6, 16(sp)
+    lw   s7, 12(sp)
+    addi sp, sp, 48
     ret
