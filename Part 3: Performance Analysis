@@ -1,1 +1,17 @@
+### Part 3: Performance Analysis ####
+1. Compare your implementations from Parts 1 and 2 using speedup. Consider a
+variety of matrix sizes from 8x8 up to 256x256. Does one implementation do
+better than the other? Why do you think that is?
+
+2. Replace your software implementations from Part 1 and Part 2 of addition by the
+add instruction. Repeat your analysis comparing these two implementations with
+hardware addition. Do your conclusions change? Why do you think that is?
+
+3. Repeat the analysis of steps 1 and 2 with four times as much data cache. Consider
+quadrupling the block size, quadrupling the number of blocks, or doubling the
+block size and doubling the number of blocks. Do your conclusions change? Does
+one of the cache parameters help more than the other? Why do you think?
+If you had to choose between implementing addition in hardware and quadrupling the
+size of the data cache, which would you do? Why?
+
 
