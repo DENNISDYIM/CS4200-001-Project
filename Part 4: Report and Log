@@ -1,1 +1,16 @@
+#### Report and Log ####
+
+# Working on the responses here, but will output on a word doc or pdf for submission 
+# Make any corrections or additions as you see fit
+
+Team Composition and Roles
+- Eleasia Allen (Co-Author)
+- Dennis Yim (Co-Author)
+
+  As a two man team and the given difficulty of the assignment, we worked together closely on each part of the assignment.
+
+
+
+#TODO: Generate git log file once steps are completed -> git log --pretty=format:"%h %an (%ad): %s" --date=short > 
+log.txt
 
