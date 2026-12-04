@@ -1,3 +1,4 @@
+# Test case driver based on assignment values
 
 .data
 row0: .word 0, 1, 2          # first row of A
