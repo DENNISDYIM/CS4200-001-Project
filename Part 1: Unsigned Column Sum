@@ -1,3 +1,45 @@
+.globl _start
+.text
+_start:
+    li   s10, 8             # CHANGE SIZE HERE: 8, 32, 64, or 256
+    la   t0, row_ptrs       # t0 = base of row pointer array A
+    la   t1, matrix_data    # t1 = start of raw matrix data
+    la   t2, sum_arr        # t2 = base of sum array
+    li   t3, 0              # r = 0
+    slli t6, s10, 2         # row stride in bytes = N * 4
+
+init_rows:
+    bge  t3, s10, init_done
+    sw   t1, 0(t0)          # A[r] = &matrix_data[r][0]
+    sw   zero, 0(t2)        # sum[r] = 0 (required for Part 2)
+
+    li   t4, 0              # c = 0
+    mv   t5, t1             # pointer to current element
+init_cols:
+    bge  t4, s10, next_init_row
+    li   a4, 1
+    sw   a4, 0(t5)          # matrix[r][c] = 1
+    addi t5, t5, 4
+    addi t4, t4, 1
+    j    init_cols
+
+next_init_row:
+    add  t1, t1, t6         # advance to next row
+    addi t0, t0, 4          # advance row pointer slot
+    addi t2, t2, 4          # advance sum slot
+    addi t3, t3, 1
+    j    init_rows
+
+init_done:
+    la   a0, row_ptrs       # matrix
+    mv   a1, s10            # nrow = N
+    mv   a2, s10            # ncol = N
+    la   a3, sum_arr        # sum array
+
+    ebreak                  # PAUSE 1: Record starting Cycles & Stalls
+    jal  ra, sum_columns
+    ebreak                  # PAUSE 2: Record ending Cycles & Stalls
+
 
 # do_add: adds two numbers WITHOUT using add/sub
 # input : a0 = x, a1 = y
@@ -116,3 +158,9 @@ finish:
     lw s7, 12(sp)
     addi sp, sp, 48
     ret
+
+.data
+.align 2
+row_ptrs:    .space 1024        # up to 256 row pointers (256 * 4 B)
+sum_arr:     .space 1024        # up to 256 column sums (256 * 4 B)
+matrix_data: .space 262144      # up to 256x256 ints (65,536 * 4 B)
