@@ -39,6 +39,8 @@ init_done:
     ebreak                  # PAUSE 1: Record starting Cycles & Stalls
     jal  ra, sum_columns
     ebreak                  # PAUSE 2: Record ending Cycles & Stalls
+    done:
+    j    done
 
 # --- Part 1 Hardware-Add Implementation ---
 sum_columns:
