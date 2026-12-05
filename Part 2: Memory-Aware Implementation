@@ -1,3 +1,45 @@
+.globl _start
+.text
+_start:
+    li   s10, 8             # CHANGE SIZE HERE: 8, 32, 64, or 256
+    la   t0, row_ptrs
+    la   t1, matrix_data
+    la   t2, sum_arr
+    li   t3, 0
+    slli t6, s10, 2
+
+init_rows:
+    bge  t3, s10, init_done
+    sw   t1, 0(t0)
+    sw   zero, 0(t2)
+
+    li   t4, 0
+    mv   t5, t1
+init_cols:
+    bge  t4, s10, next_init_row
+    li   a4, 1
+    sw   a4, 0(t5)
+    addi t5, t5, 4
+    addi t4, t4, 1
+    j    init_cols
+
+next_init_row:
+    add  t1, t1, t6
+    addi t0, t0, 4
+    addi t2, t2, 4
+    addi t3, t3, 1
+    j    init_rows
+
+init_done:
+    la   a0, row_ptrs
+    mv   a1, s10
+    mv   a2, s10
+    la   a3, sum_arr
+
+    ebreak                  # PAUSE 1: Record starting Cycles & Stalls
+    jal  ra, sum_columns
+    ebreak                  # PAUSE 2: Record ending Cycles & Stalls
+
 # ***REUSING do_add from step 1***
 # do_add: adds two numbers WITHOUT using add/sub
 # input : a0 = x, a1 = y
@@ -125,3 +167,9 @@ finish:
     lw s9, 4(sp)
     addi sp, sp, 48
     ret
+
+.data
+.align 2
+row_ptrs:    .space 1024
+sum_arr:     .space 1024
+matrix_data: .space 262144
