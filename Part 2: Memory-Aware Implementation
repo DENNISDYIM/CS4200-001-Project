@@ -39,6 +39,8 @@ init_done:
     ebreak                  # PAUSE 1: Record starting Cycles & Stalls
     jal  ra, sum_columns
     ebreak                  # PAUSE 2: Record ending Cycles & Stalls
+done:
+    j    done
 
 # ***REUSING do_add from step 1***
 # do_add: adds two numbers WITHOUT using add/sub
