@@ -25,6 +25,4 @@ Hardware ‘add’ removes the main cause of the slowdown, while more cache only
 
 
 
-#TODO: Generate git log file once steps are completed -> git log --pretty=format:"%h %an (%ad): %s" --date=short > 
-log.txt
 
