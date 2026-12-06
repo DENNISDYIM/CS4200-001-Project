@@ -1,0 +1,33 @@
+6238b39 Dennis Yim (2026-12-05): Revise report with implementation details and recommendations
+b011c90 Dennis Yim (2026-12-05): Part 5: Presentation
+cdf8612 Eleasia Allen (2026-12-05): Add infinite loop after sum_columns call
+826c20c Dennis Yim (2026-12-05): Update memory-aware implementation with pauses
+58038da Dennis Yim (2026-12-05): Add loop to pause and record cycle information
+7e76690 Dennis Yim (2026-12-05): Add infinite loop after sum_columns function
+b003efa Eleasia Allen (2026-12-05): Adding part 1 and 2 hardware add versions.
+c880af3 Eleasia Allen (2026-12-05): Adding to part 1 and part 2
+2b9e4e9 Eleasia Allen (2026-12-05): Adding to part1 and part2:
+843ffa0 Dennis Yim (2026-12-03): Add test case driver for assignment values
+f3dfbc2 Dennis Yim (2026-12-03): Update Part 4: Report and Log
+0b6d8d0 Dennis Yim (2026-12-03): Update performance analysis for matrix addition implementations
+57a1f50 Eleasia Allen (2026-12-03): Revise project title in README
+d3f767a Eleasia Allen (2026-12-03): Update project title and add team member names
+39e4692 Eleasia Allen (2026-12-03): Add performance analysis for matrix implementations
+907eec4 Dennis Yim (2026-12-03): Add header for memory-aware implementation section
+c027901 Dennis Yim (2026-12-03): Refactor sum_columns for improved memory handling
+b3f50a7 Eleasia Allen (2026-12-03): Enhance Report with Matrix Column Sum explanation
+3a5b7a3 Dennis Yim (2026-12-03): Add sum_columns function for matrix column summation
+137df89 Dennis Yim (2026-12-03): Update Report and Log with team details
+fc21569 Dennis Yim (2026-12-03): Fix formatting and alignment in Test.Cases
+df1651f Eleasia Allen (2026-12-03): Refactor comments and register usage in sum_columns
+a00cab7 Dennis Yim (2026-12-03): Refactor unsigned column sum logic and overflow handling
+fef63a6 Eleasia Allen (2026-12-03): Test cases for matrix sum_columns function
+e245bc8 Dennis Yim (2026-12-02): Refactor matrix column sum calculation
+47ffd9e Dennis Yim (2026-12-02): Create Test.Cases
+89afcc6 Dennis Yim (2026-12-02): Add test case for unsigned column sum
+0fc6351 Eleasia Allen (2026-12-02): Update Part 1: Unsigned Column Sum
+dcfaf98 Eleasia Allen (2026-12-02): Create Part 4: Report and Log
+ba47c4f Dennis Yim (2026-12-02): Create Part 3: Performance Analysis
+1ad85b6 Eleasia Allen (2026-12-02): Create Part 2: Memory-Aware Implementation
+94852df Dennis Yim (2026-12-02): Create Part 1: Unsigned Column Sum
+2a4fdfc Dennis Yim (2026-12-02): Initial commit
